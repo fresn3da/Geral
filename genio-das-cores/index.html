@@ -11,9 +11,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-main{min-height:100vh;overflow:clip;display:grid;gap:28px;align-content:center;justify-content:center;justify-items:center;padding:28px 16px;grid-template-columns:minmax(0,1fr)}
-#toy{position:relative;width:min(100%,540px,72vh);min-width:280px;aspect-ratio:1;padding:4.5%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#4a4644,#1b1817 60%);box-shadow:inset 0 3px 2px #8a8380,inset 0 -8px 12px #000,0 16px 0 #0d0b0a,0 16px 0 34px var(--r3),0 16px 0 72px var(--r2),0 16px 0 112px var(--r1);touch-action:manipulation;user-select:none;-webkit-user-select:none}
-#pads{display:grid;grid-template-columns:1fr 1fr;gap:4%;width:100%;height:100%}
+main{min-height:100vh;min-height:100svh;overflow:clip;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:36px;padding:16px}
+#toy{position:relative;--d:max(270px,min(100vw - 32px,540px,100vh - 330px));flex:none;width:var(--d);height:var(--d);border-radius:50%;background:radial-gradient(circle at 35% 25%,#4a4644,#1b1817 60%);box-shadow:inset 0 3px 2px #8a8380,inset 0 -8px 12px #000,0 16px 0 #0d0b0a,0 16px 0 34px var(--r3),0 16px 0 72px var(--r2),0 16px 0 112px var(--r1);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#pads{position:absolute;inset:4.5%;display:grid;grid-template:repeat(2,minmax(0,1fr))/repeat(2,minmax(0,1fr));gap:calc(var(--d)*.036)}
 .pad{border:0;padding:0;cursor:pointer;background:var(--c);box-shadow:inset 0 5px 3px #ffffff59,inset 0 -9px 8px #0006;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .pad:nth-child(1){--c:#0b8a3e;--l:#5dff97;border-radius:100% 8% 8% 8%}
 .pad:nth-child(2){--c:#bd1c22;--l:#ff7d74;border-radius:8% 100% 8% 8%}
@@ -25,34 +25,42 @@ main{min-height:100vh;overflow:clip;display:grid;gap:28px;align-content:center;j
 #go{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#fff3d9;color:#2b120a;font:600 16px Rubik,sans-serif;cursor:pointer;box-shadow:0 4px 0 #a08a63}
 #go:active{transform:translateY(3px);box-shadow:0 1px 0 #a08a63}
 :focus-visible{outline:4px solid #fff;outline-offset:3px}
-#side{position:relative;width:min(100%,540px);background:var(--card);border-radius:24px;padding:24px;margin-top:20px}
-h1{font:400 clamp(32px,5vw,44px)/1.05 Righteous,sans-serif;margin:0 0 10px}
-#msg{font-weight:600;font-size:18px;min-height:3em;margin:0}
+#top,#bar{position:relative;z-index:1;width:min(100%,540px);background:var(--card);border-radius:20px;padding:14px 18px}
+#top{text-align:center}
+#bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 10px 10px 18px;margin-top:16px}
+#bar p{margin:0;line-height:1.35}
+h1{font:400 32px/1.05 Righteous,sans-serif;margin:0 0 6px}
+h2{font:400 28px/1.1 Righteous,sans-serif;margin:0}
+dialog{width:min(100% - 32px,440px);max-height:calc(100% - 32px);overflow:auto;border:0;border-radius:24px;padding:24px;background:var(--card);color:var(--ink)}
+dialog::backdrop{background:#000a}
+#msg{font-weight:600;font-size:18px;line-height:1.35;min-height:2.7em;display:grid;place-items:center;margin:0}
 fieldset{border:0;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
 legend{padding:0;margin-bottom:6px}
 label{position:relative;flex:1 0 auto;display:grid;place-items:center;min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:12px;cursor:pointer}
 label input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
 label:has(:checked){background:var(--ink);color:var(--card);font-weight:600}
 label:has(:focus-visible){outline:4px solid #1550b5;outline-offset:2px}
-#side p.b{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:18px 0 0}
-#best{font:400 22px Righteous,sans-serif}
-#snd{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer}
-#snd:focus-visible{outline-color:#1550b5}
+#best{font-weight:600}
+.btn{flex:none;min-height:48px;padding:0 18px;border:2px solid var(--ink);border-radius:12px;background:none;color:inherit;font:600 16px Rubik,sans-serif;cursor:pointer}
+#snd,#close{width:100%;margin-top:18px}
+#opt,#close{background:var(--ink);color:var(--card)}
+#close{margin-top:12px}
+.btn:focus-visible{outline-color:#1550b5}
 #help{margin:14px 0 0;font-size:15px}
-@media(min-width:840px){main{grid-template-columns:minmax(0,540px) minmax(0,400px);gap:72px;align-items:center}#side{margin:0}#num{font-size:52px}}
 </style>
 </head>
 <body>
 <main>
+<header id="top"><h1>Gênio das cores</h1><p id="msg" role="status">Preste atenção nas luzes e repita a sequência. Aperte Jogar.</p></header>
 <div id="toy">
 <div id="pads">
 <button class="pad" id="p0" aria-label="Verde"></button><button class="pad" id="p1" aria-label="Vermelho"></button><button class="pad" id="p2" aria-label="Amarelo"></button><button class="pad" id="p3" aria-label="Azul"></button>
 </div>
 <div id="hub"><div id="num" aria-label="Tamanho da sequência">0</div><button id="go">Jogar</button></div>
 </div>
-<section id="side">
-<h1>Gênio das cores</h1>
-<p id="msg" role="status">Preste atenção nas luzes e repita a sequência. Aperte Jogar.</p>
+<div id="bar"><p><span id="now"></span><br><span id="best"></span></p><button class="btn" id="opt">Opções</button></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Opções</h2>
 <fieldset id="modes"><legend>Jogo</legend>
 <label><input type="radio" name="mode" id="m-normal" value="normal" checked>Normal</label>
 <label><input type="radio" name="mode" id="m-inverso" value="inverso">De trás pra frente</label>
@@ -64,10 +72,10 @@ label:has(:focus-visible){outline:4px solid #1550b5;outline-offset:2px}
 <label><input type="radio" name="level" id="l-20" value="20">20</label>
 <label><input type="radio" name="level" id="l-31" value="31">31</label>
 </fieldset>
-<p class="b"><span id="best"></span><button id="snd" aria-pressed="true">Som ligado</button></p>
 <p id="help"></p>
-</section>
-</main>
+<button class="btn" id="snd" aria-pressed="true">Som ligado</button>
+<button class="btn" id="close">Voltar ao jogo</button>
+</dialog>
 <script>
 {
 const $=i=>document.getElementById(i),pads=[0,1,2,3].map(i=>$('p'+i));
@@ -106,7 +114,8 @@ function draw(){
   $('num').textContent=seq.length;
   $('go').textContent=state==='idle'?'Jogar':'Reiniciar';
   $('help').textContent=HELP[mode()]+(matchMedia('(hover:hover)').matches?' No teclado, use Q, W, A e S.':'');
-  $('best').textContent=mode()==='dupla'?'Vez de cada um':`Recorde: ${store.best[key()]||0} de ${level()}`;
+  $('now').textContent={normal:'Normal',inverso:'De trás pra frente',dupla:'2 jogadores'}[mode()]+', '+level()+' cores';
+  $('best').textContent=mode()==='dupla'?'':`Recorde: ${store.best[key()]||0}`;
   $('snd').textContent=store.sound?'Som ligado':'Som desligado';
   $('snd').setAttribute('aria-pressed',store.sound);
 }
@@ -138,7 +147,7 @@ function turn(){
   if(seq.length)arm();
 }
 function press(c){
-  if(state==='show')return;
+  if(state==='show'||$('dlg').open)return;
   audio();
   if(state==='idle'){flash(c,250);return}
   const n=seq.length,duo=mode()==='dupla';
@@ -184,6 +193,11 @@ addEventListener('keydown',e=>{
   press(c);
 });
 $('go').addEventListener('click',start);
+// abrir as opções pausa a partida; ao fechar, a sequência toca de novo
+$('opt').addEventListener('click',()=>{run++;clearTimeout(timer);$('dlg').showModal()});
+$('close').addEventListener('click',()=>$('dlg').close());
+$('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&e.detail){const b=$('dlg').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('dlg').close()}});
+$('dlg').addEventListener('close',()=>{if(state!=='idle'){if(mode()==='dupla')turn();else show(700)}});
 $('snd').addEventListener('click',()=>{store.sound=!store.sound;audio();save();draw()});
 for(const id of ['modes','levels'])$(id).addEventListener('change',()=>{
   reset();store.mode=mode();store.level=level();save();draw();say('Aperte Jogar para começar.');
