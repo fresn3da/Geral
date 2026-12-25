@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Gênio das cores</title>
+<meta name="claude:search" content="Jogo de memória com quatro cores, luzes e sons, no estilo do brinquedo Genius (Simon). A máquina pisca uma sequência que cresce a cada rodada e o jogador repete tocando nas cores. Tem modo normal, de trás pra frente e para dois jogadores, quatro níveis e recordes. Visual de brinquedo redondo preto sobre fundo laranja retrô.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=Rubik:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4732a,#4a1a0c);--r1:light-dark(#fbb03b,#7a2f10);--r2:light-dark(#e2492c,#5f1a14);--r3:light-dark(#fbd77a,#94481a);--card:light-dark(#fff3d9,#2a100a);--ink:light-dark(#2b120a,#ffe9c7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100vh;overflow:clip;display:grid;gap:28px;align-content:center;justify-content:center;justify-items:center;padding:28px 16px;grid-template-columns:minmax(0,1fr)}
+#toy{position:relative;width:min(100%,540px,72vh);min-width:280px;aspect-ratio:1;padding:4.5%;border-radius:50%;background:radial-gradient(circle at 35% 25%,#4a4644,#1b1817 60%);box-shadow:inset 0 3px 2px #8a8380,inset 0 -8px 12px #000,0 16px 0 #0d0b0a,0 16px 0 34px var(--r3),0 16px 0 72px var(--r2),0 16px 0 112px var(--r1);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#pads{display:grid;grid-template-columns:1fr 1fr;gap:4%;width:100%;height:100%}
+.pad{border:0;padding:0;cursor:pointer;background:var(--c);box-shadow:inset 0 5px 3px #ffffff59,inset 0 -9px 8px #0006;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pad:nth-child(1){--c:#0b8a3e;--l:#5dff97;border-radius:100% 8% 8% 8%}
+.pad:nth-child(2){--c:#bd1c22;--l:#ff7d74;border-radius:8% 100% 8% 8%}
+.pad:nth-child(3){--c:#cf9a00;--l:#fff27a;border-radius:8% 8% 8% 100%}
+.pad:nth-child(4){--c:#1550b5;--l:#76baff;border-radius:8% 8% 100% 8%}
+.pad.on{background:radial-gradient(circle,#fff,var(--l) 55%);box-shadow:0 0 44px var(--l)}
+#hub{position:absolute;inset:27%;border-radius:50%;background:radial-gradient(circle at 40% 25%,#3d3937,#191615 65%);box-shadow:0 0 0 7px #141110,inset 0 2px 2px #8a8380;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%}
+#num{font:clamp(30px,8vw,56px)/1 Righteous,sans-serif;color:#ff5a45;background:#2a0705;border-radius:8px;padding:4px 14px;min-width:2.1em;text-align:center;font-variant-numeric:tabular-nums}
+#go{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#fff3d9;color:#2b120a;font:600 16px Rubik,sans-serif;cursor:pointer;box-shadow:0 4px 0 #a08a63}
+#go:active{transform:translateY(3px);box-shadow:0 1px 0 #a08a63}
+:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#side{position:relative;width:min(100%,540px);background:var(--card);border-radius:24px;padding:24px;margin-top:20px}
+h1{font:400 clamp(32px,5vw,44px)/1.05 Righteous,sans-serif;margin:0 0 10px}
+#msg{font-weight:600;font-size:18px;min-height:3em;margin:0}
+fieldset{border:0;padding:0;margin:14px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+legend{padding:0;margin-bottom:6px}
+label{position:relative;flex:1 0 auto;display:grid;place-items:center;min-height:44px;padding:0 12px;border:2px solid var(--ink);border-radius:12px;cursor:pointer}
+label input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+label:has(:checked){background:var(--ink);color:var(--card);font-weight:600}
+label:has(:focus-visible){outline:4px solid #1550b5;outline-offset:2px}
+#side p.b{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin:18px 0 0}
+#best{font:400 22px Righteous,sans-serif}
+#snd{min-height:44px;padding:0 14px;border:2px solid var(--ink);border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer}
+#snd:focus-visible{outline-color:#1550b5}
+#help{margin:14px 0 0;font-size:15px}
+@media(min-width:840px){main{grid-template-columns:minmax(0,540px) minmax(0,400px);gap:72px;align-items:center}#side{margin:0}#num{font-size:52px}}
+</style>
+</head>
+<body>
+<main>
+<div id="toy">
+<div id="pads">
+<button class="pad" id="p0" aria-label="Verde"></button><button class="pad" id="p1" aria-label="Vermelho"></button><button class="pad" id="p2" aria-label="Amarelo"></button><button class="pad" id="p3" aria-label="Azul"></button>
+</div>
+<div id="hub"><div id="num" aria-label="Tamanho da sequência">0</div><button id="go">Jogar</button></div>
+</div>
+<section id="side">
+<h1>Gênio das cores</h1>
+<p id="msg" role="status">Preste atenção nas luzes e repita a sequência. Aperte Jogar.</p>
+<fieldset id="modes"><legend>Jogo</legend>
+<label><input type="radio" name="mode" id="m-normal" value="normal" checked>Normal</label>
+<label><input type="radio" name="mode" id="m-inverso" value="inverso">De trás pra frente</label>
+<label><input type="radio" name="mode" id="m-dupla" value="dupla">2 jogadores</label>
+</fieldset>
+<fieldset id="levels"><legend>Quantas cores para vencer</legend>
+<label><input type="radio" name="level" id="l-8" value="8" checked>8</label>
+<label><input type="radio" name="level" id="l-14" value="14">14</label>
+<label><input type="radio" name="level" id="l-20" value="20">20</label>
+<label><input type="radio" name="level" id="l-31" value="31">31</label>
+</fieldset>
+<p class="b"><span id="best"></span><button id="snd" aria-pressed="true">Som ligado</button></p>
+<p id="help"></p>
+</section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),pads=[0,1,2,3].map(i=>$('p'+i));
+const FREQ=[392,330,262,196],KEYS={q:0,w:1,a:2,s:3,'7':0,'9':1,'1':2,'3':3};
+const HELP={normal:'Você tem 5 segundos para cada cor, e as luzes aceleram com o tempo.',
+inverso:'Repita começando pela última cor que acendeu. São 5 segundos para cada cor.',
+dupla:'Passem o aparelho: cada um repete a sequência inteira e acrescenta uma cor. Quem errar perde.'};
+let store={best:{},sound:true};
+try{store=Object.assign(store,JSON.parse(localStorage.getItem('genio-cores')||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem('genio-cores',JSON.stringify(store))}catch{}};
+// state: idle (parado), show (máquina tocando), input (vez do jogador)
+let state='idle',seq=[],pos=0,player=1,run=0,timer=0,record=false,ac;
+const pick=n=>document.querySelector(`[name=${n}]:checked`).value;
+const mode=()=>pick('mode'),level=()=>+pick('level'),key=()=>mode()+level();
+const say=t=>{$('msg').textContent=t};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+
+function audio(){
+  try{ac??=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})}catch{}
+}
+function tone(f,ms,type='triangle'){
+  if(!store.sound||!ac||ac.state!=='running')return;
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,e=t+ms/1000;
+  o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.01);
+  g.gain.setValueAtTime(.25,Math.max(t+.01,e-.04));g.gain.linearRampToValueAtTime(0,e);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(e);
+}
+const off=[0,0,0,0];
+function flash(i,ms,sound=true){
+  clearTimeout(off[i]);pads[i].classList.add('on');
+  if(sound)tone(FREQ[i],ms);
+  off[i]=setTimeout(()=>pads[i].classList.remove('on'),ms);
+}
+function draw(){
+  $('num').textContent=seq.length;
+  $('go').textContent=state==='idle'?'Jogar':'Reiniciar';
+  $('help').textContent=HELP[mode()]+(matchMedia('(hover:hover)').matches?' No teclado, use Q, W, A e S.':'');
+  $('best').textContent=mode()==='dupla'?'Vez de cada um':`Recorde: ${store.best[key()]||0} de ${level()}`;
+  $('snd').textContent=store.sound?'Som ligado':'Som desligado';
+  $('snd').setAttribute('aria-pressed',store.sound);
+}
+function arm(){
+  clearTimeout(timer);
+  timer=setTimeout(()=>lose('O tempo acabou.'),mode()==='dupla'?10000:5000);
+}
+function reset(){run++;clearTimeout(timer);state='idle';seq=[];pos=0;player=1;record=false}
+function start(){
+  audio();reset();
+  if(mode()==='dupla')turn();else grow(700);
+}
+function grow(delay){seq.push(Math.floor(Math.random()*4));show(delay)}
+async function show(delay){
+  const me=++run;clearTimeout(timer);
+  state='show';pos=0;draw();say('Observe…');
+  const n=seq.length,ms=n<6?420:n<14?320:220;
+  await wait(delay);
+  for(const c of seq){
+    if(me!==run)return;
+    flash(c,ms);await wait(ms+Math.round(ms/3));
+  }
+  if(me!==run)return;
+  state='input';say(mode()==='inverso'?'Sua vez, de trás pra frente.':'Sua vez.');arm();
+}
+function turn(){
+  state='input';pos=0;draw();
+  say(seq.length?`Jogador ${player}: repita ${seq.length===1?'a cor':'as '+seq.length+' cores'} e acrescente uma.`:'Jogador 1: escolha a primeira cor.');
+  if(seq.length)arm();
+}
+function press(c){
+  if(state==='show')return;
+  audio();
+  if(state==='idle'){flash(c,250);return}
+  const n=seq.length,duo=mode()==='dupla';
+  if(duo&&pos===n){
+    flash(c,250);seq.push(c);player=3-player;turn();return;
+  }
+  const want=seq[mode()==='inverso'?n-1-pos:pos];
+  if(c!==want){lose('Cor errada.',want);return}
+  flash(c,250);pos++;
+  if(pos<n){arm();return}
+  if(duo){
+    if(n>=level())win();else{say(`Jogador ${player}: agora acrescente uma cor.`);arm()}
+    return;
+  }
+  if(n>(store.best[key()]||0)){store.best[key()]=n;record=true;save()}
+  if(n>=level())win();else grow(900);
+}
+async function lose(why,want){
+  const duo=mode()==='dupla',me=++run,n=seq.length;
+  want??=duo&&pos===n?undefined:seq[mode()==='inverso'?n-1-pos:pos];
+  clearTimeout(timer);state='idle';draw();
+  const ok=n-1;
+  say(duo?`${why} Jogador ${3-player} venceu!`:
+    `${why} Você completou ${ok} ${ok===1?'rodada':'rodadas'}${record?', novo recorde!':'.'}`);
+  tone(75,900,'sawtooth');
+  if(want!==undefined)for(let i=0;i<3&&me===run;i++){flash(want,180,false);await wait(320)}
+}
+async function win(){
+  const me=++run,duo=mode()==='dupla';
+  clearTimeout(timer);state='idle';draw();
+  say(duo?`Empate: vocês dois chegaram a ${level()} cores!`:`Você venceu! Acertou as ${level()} cores.`);
+  await wait(400);
+  for(const c of [0,1,3,2,0,1,3,2,0,1,3,2]){if(me!==run)return;flash(c,110);await wait(120)}
+}
+pads.forEach((p,i)=>{
+  p.addEventListener('pointerdown',e=>{if(e.button===0)press(i)});
+  p.addEventListener('click',e=>{if(e.detail===0)press(i)}); // Enter, espaço e leitor de tela
+  p.addEventListener('contextmenu',e=>e.preventDefault());
+});
+addEventListener('keydown',e=>{
+  const c=KEYS[e.key.toLowerCase()];
+  if(c===undefined||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;
+  press(c);
+});
+$('go').addEventListener('click',start);
+$('snd').addEventListener('click',()=>{store.sound=!store.sound;audio();save();draw()});
+for(const id of ['modes','levels'])$(id).addEventListener('change',()=>{
+  reset();store.mode=mode();store.level=level();save();draw();say('Aperte Jogar para começar.');
+});
+function boot(d={}){
+  const m=$('m-'+(d.mode||store.mode)),l=$('l-'+(d.level||store.level));
+  if(m)m.checked=true;if(l)l.checked=true;
+  if(d.playing&&Array.isArray(d.seq)){
+    seq=d.seq;player=d.player||1;record=!!d.record;
+    if(mode()==='dupla')turn();else show(1200);
+  }else draw();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({mode:mode(),level:level(),playing:state!=='idle',seq,player,record}));
+draw();
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body>
+</html>
