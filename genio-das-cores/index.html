@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Gênio das cores</title>
-<meta name="claude:search" content="Jogo de memória com quatro cores, luzes e sons, no estilo do brinquedo Genius (Simon). A máquina pisca uma sequência que cresce a cada rodada e o jogador repete tocando nas cores. Tem modo normal, de trás pra frente e para dois jogadores, quatro níveis e recordes. Visual de brinquedo redondo preto sobre fundo laranja retrô.">
+<meta name="claude:search" content="Jogo de memória com quatro cores, luzes e sons, no estilo do brinquedo Genius (Simon). A máquina pisca uma sequência que cresce a cada rodada e o jogador repete tocando nas cores. A partida não tem fim: vai até alguém errar. Tem modo normal e de trás pra frente, de 1 a 4 jogadores no mesmo aparelho, e recordes. Visual de brinquedo redondo preto sobre fundo laranja retrô.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=Rubik:wght@400;600&display=swap">
 <style>
@@ -64,13 +64,12 @@ label:has(:focus-visible){outline:4px solid #1550b5;outline-offset:2px}
 <fieldset id="modes"><legend>Jogo</legend>
 <label><input type="radio" name="mode" id="m-normal" value="normal" checked>Normal</label>
 <label><input type="radio" name="mode" id="m-inverso" value="inverso">De trás pra frente</label>
-<label><input type="radio" name="mode" id="m-dupla" value="dupla">2 jogadores</label>
 </fieldset>
-<fieldset id="levels"><legend>Quantas cores para vencer</legend>
-<label><input type="radio" name="level" id="l-8" value="8" checked>8</label>
-<label><input type="radio" name="level" id="l-14" value="14">14</label>
-<label><input type="radio" name="level" id="l-20" value="20">20</label>
-<label><input type="radio" name="level" id="l-31" value="31">31</label>
+<fieldset id="players"><legend>Jogadores</legend>
+<label><input type="radio" name="players" id="j-1" value="1" checked>1</label>
+<label><input type="radio" name="players" id="j-2" value="2">2</label>
+<label><input type="radio" name="players" id="j-3" value="3">3</label>
+<label><input type="radio" name="players" id="j-4" value="4">4</label>
 </fieldset>
 <p id="help"></p>
 <button class="btn" id="snd" aria-pressed="true">Som ligado</button>
@@ -80,16 +79,20 @@ label:has(:focus-visible){outline:4px solid #1550b5;outline-offset:2px}
 {
 const $=i=>document.getElementById(i),pads=[0,1,2,3].map(i=>$('p'+i));
 const FREQ=[392,330,262,196],KEYS={q:0,w:1,a:2,s:3,'7':0,'9':1,'1':2,'3':3};
-const HELP={normal:'Você tem 5 segundos para cada cor, e as luzes aceleram com o tempo.',
-inverso:'Repita começando pela última cor que acendeu. São 5 segundos para cada cor.',
-dupla:'Passem o aparelho: cada um repete a sequência inteira e acrescenta uma cor. Quem errar perde.'};
+const HELP={normal:'Repita a sequência na ordem em que as cores acenderam.',inverso:'Repita começando pela última cor da sequência.'};
+const SOLO=' Não tem fim: a sequência cresce e acelera até você errar. São 5 segundos para cada cor.';
+const MULTI=' O jogador 1 escolhe a primeira cor. Depois, cada um repete tudo, acrescenta uma cor e passa o aparelho. Quem errar sai, e o último que sobrar vence.';
 let store={best:{},sound:true};
 try{store=Object.assign(store,JSON.parse(localStorage.getItem('genio-cores')||'{}'))}catch{}
+// recordes e modo salvos por versões antigas (que tinham níveis e o modo "dupla")
+for(const m of ['normal','inverso'])for(const n of [8,14,20,31]){
+  store.best[m]=Math.max(store.best[m]||0,store.best[m+n]||0);delete store.best[m+n];
+}
 const save=()=>{try{localStorage.setItem('genio-cores',JSON.stringify(store))}catch{}};
 // state: idle (parado), show (máquina tocando), input (vez do jogador)
-let state='idle',seq=[],pos=0,player=1,run=0,timer=0,record=false,ac;
+let state='idle',seq=[],pos=0,player=1,alive=[],run=0,timer=0,record=false,ac;
 const pick=n=>document.querySelector(`[name=${n}]:checked`).value;
-const mode=()=>pick('mode'),level=()=>+pick('level'),key=()=>mode()+level();
+const mode=()=>pick('mode'),players=()=>+pick('players'),multi=()=>players()>1;
 const say=t=>{$('msg').textContent=t};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -113,74 +116,80 @@ function flash(i,ms,sound=true){
 function draw(){
   $('num').textContent=seq.length;
   $('go').textContent=state==='idle'?'Jogar':'Reiniciar';
-  $('help').textContent=HELP[mode()]+(matchMedia('(hover:hover)').matches?' No teclado, use Q, W, A e S.':'');
-  $('now').textContent={normal:'Normal',inverso:'De trás pra frente',dupla:'2 jogadores'}[mode()]+', '+level()+' cores';
-  $('best').textContent=mode()==='dupla'?'':`Recorde: ${store.best[key()]||0}`;
+  $('help').textContent=HELP[mode()]+(multi()?MULTI:SOLO)+(matchMedia('(hover:hover)').matches?' No teclado, use Q, W, A e S.':'');
+  $('now').textContent=(mode()==='inverso'?'De trás pra frente':'Normal')+(multi()?`, ${players()} jogadores`:'');
+  $('best').textContent=!multi()?`Recorde: ${store.best[mode()]||0}`:
+    state==='idle'?'Passem o aparelho':'No jogo: '+alive.join(', ');
   $('snd').textContent=store.sound?'Som ligado':'Som desligado';
   $('snd').setAttribute('aria-pressed',store.sound);
 }
 function arm(){
   clearTimeout(timer);
-  timer=setTimeout(()=>lose('O tempo acabou.'),mode()==='dupla'?10000:5000);
+  timer=setTimeout(()=>lose('O tempo acabou.'),multi()?10000:5000);
 }
-function reset(){run++;clearTimeout(timer);state='idle';seq=[];pos=0;player=1;record=false}
+function reset(){run++;clearTimeout(timer);state='idle';seq=[];pos=0;player=1;alive=[1,2,3,4].slice(0,players());record=false}
 function start(){
   audio();reset();
-  if(mode()==='dupla')turn();else grow(700);
+  if(multi())turn();else grow(700);
 }
 function grow(delay){seq.push(Math.floor(Math.random()*4));show(delay)}
+const next=()=>alive[(alive.indexOf(player)+1)%alive.length];
 async function show(delay){
   const me=++run;clearTimeout(timer);
   state='show';pos=0;draw();say('Observe…');
-  const n=seq.length,ms=n<6?420:n<14?320:220;
+  const n=seq.length,ms=n<6?420:n<14?320:n<22?220:n<32?170:140;
   await wait(delay);
   for(const c of seq){
     if(me!==run)return;
     flash(c,ms);await wait(ms+Math.round(ms/3));
   }
   if(me!==run)return;
+  if(multi()){turn();return}
   state='input';say(mode()==='inverso'?'Sua vez, de trás pra frente.':'Sua vez.');arm();
 }
 function turn(){
   state='input';pos=0;draw();
-  say(seq.length?`Jogador ${player}: repita ${seq.length===1?'a cor':'as '+seq.length+' cores'} e acrescente uma.`:'Jogador 1: escolha a primeira cor.');
-  if(seq.length)arm();
+  say(seq.length?`Jogador ${player}: repita ${seq.length===1?'a cor':'as '+seq.length+' cores'}${mode()==='inverso'&&seq.length>1?' de trás pra frente':''} e acrescente uma.`:'Jogador 1: escolha a primeira cor.');
+  // o tempo só conta depois do primeiro toque, para dar tempo de passar o aparelho
 }
 function press(c){
   if(state==='show'||$('dlg').open)return;
   audio();
   if(state==='idle'){flash(c,250);return}
-  const n=seq.length,duo=mode()==='dupla';
+  const n=seq.length,duo=multi();
   if(duo&&pos===n){
-    flash(c,250);seq.push(c);player=3-player;turn();return;
+    clearTimeout(timer);flash(c,250);seq.push(c);player=next();turn();return;
   }
   const want=seq[mode()==='inverso'?n-1-pos:pos];
   if(c!==want){lose('Cor errada.',want);return}
   flash(c,250);pos++;
   if(pos<n){arm();return}
   if(duo){
-    if(n>=level())win();else{say(`Jogador ${player}: agora acrescente uma cor.`);arm()}
+    say(`Jogador ${player}: agora acrescente uma cor.`);arm();
     return;
   }
-  if(n>(store.best[key()]||0)){store.best[key()]=n;record=true;save()}
-  if(n>=level())win();else grow(900);
+  if(n>(store.best[mode()]||0)){store.best[mode()]=n;record=true;save()}
+  grow(900);
 }
 async function lose(why,want){
-  const duo=mode()==='dupla',me=++run,n=seq.length;
-  want??=duo&&pos===n?undefined:seq[mode()==='inverso'?n-1-pos:pos];
-  clearTimeout(timer);state='idle';draw();
-  const ok=n-1;
-  say(duo?`${why} Jogador ${3-player} venceu!`:
-    `${why} Você completou ${ok} ${ok===1?'rodada':'rodadas'}${record?', novo recorde!':'.'}`);
+  const me=++run,n=seq.length,ok=n-1;
+  if(!(multi()&&pos===n))want??=seq[mode()==='inverso'?n-1-pos:pos];
+  clearTimeout(timer);
+  let over=true;
+  if(multi()){
+    const out=player;
+    player=next();alive=alive.filter(p=>p!==out);
+    over=alive.length===1;
+    say(over?`${why} Jogador ${player} venceu!`:`${why} Jogador ${out} saiu. Agora é o jogador ${player}.`);
+  }else say(`${why} Você completou ${ok} ${ok===1?'rodada':'rodadas'}${record?', novo recorde!':'.'}`);
+  state=over?'idle':'show';draw();
   tone(75,900,'sawtooth');
   if(want!==undefined)for(let i=0;i<3&&me===run;i++){flash(want,180,false);await wait(320)}
-}
-async function win(){
-  const me=++run,duo=mode()==='dupla';
-  clearTimeout(timer);state='idle';draw();
-  say(duo?`Empate: vocês dois chegaram a ${level()} cores!`:`Você venceu! Acertou as ${level()} cores.`);
-  await wait(400);
-  for(const c of [0,1,3,2,0,1,3,2,0,1,3,2]){if(me!==run)return;flash(c,110);await wait(120)}
+  if(!multi())return;
+  await wait(over?300:1500);
+  if(me!==run)return;
+  if(!over){show(700);return} // toca a sequência de novo para o próximo
+  for(const c of [0,1,3,2,0,1,3,2]){if(me!==run)return;flash(c,110);await wait(120)}
 }
 pads.forEach((p,i)=>{
   p.addEventListener('pointerdown',e=>{if(e.button===0)press(i)});
@@ -197,21 +206,23 @@ $('go').addEventListener('click',start);
 $('opt').addEventListener('click',()=>{run++;clearTimeout(timer);$('dlg').showModal()});
 $('close').addEventListener('click',()=>$('dlg').close());
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg')&&e.detail){const b=$('dlg').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('dlg').close()}});
-$('dlg').addEventListener('close',()=>{if(state!=='idle'){if(mode()==='dupla')turn();else show(700)}});
+$('dlg').addEventListener('close',()=>{if(state!=='idle'){if(multi()&&state==='input')turn();else show(700)}});
 $('snd').addEventListener('click',()=>{store.sound=!store.sound;audio();save();draw()});
-for(const id of ['modes','levels'])$(id).addEventListener('change',()=>{
-  reset();store.mode=mode();store.level=level();save();draw();say('Aperte Jogar para começar.');
+for(const id of ['modes','players'])$(id).addEventListener('change',()=>{
+  reset();store.mode=mode();store.players=players();save();draw();say('Aperte Jogar para começar.');
 });
 function boot(d={}){
-  const m=$('m-'+(d.mode||store.mode)),l=$('l-'+(d.level||store.level));
-  if(m)m.checked=true;if(l)l.checked=true;
+  let m=d.mode||store.mode,j=d.players||store.players;
+  if(m==='dupla'){m='normal';j=2}
+  if($('m-'+m))$('m-'+m).checked=true;
+  if($('j-'+j))$('j-'+j).checked=true;
   if(d.playing&&Array.isArray(d.seq)){
-    seq=d.seq;player=d.player||1;record=!!d.record;
-    if(mode()==='dupla')turn();else show(1200);
+    seq=d.seq;player=d.player||1;record=!!d.record;alive=d.alive||[1,2,3,4].slice(0,players());
+    if(multi()&&d.state!=='show')turn();else show(1200);
   }else draw();
 }
 const hot=window.claude?.hot;
-hot?.snapshot?.(()=>({mode:mode(),level:level(),playing:state!=='idle',seq,player,record}));
+hot?.snapshot?.(()=>({mode:mode(),players:players(),playing:state!=='idle',state,seq,player,alive,record}));
 draw();
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 }
